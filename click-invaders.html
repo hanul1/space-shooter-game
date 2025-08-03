@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click Invaders - 외계인 클릭 게임</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        #gameContainer {
+            text-align: center;
+        }
+        
+        #gameCanvas {
+            border: 3px solid #00ff00;
+            background: #000011;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+        
+        h1 {
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🚀 Click Invaders 🚀</h1>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+    </div>
+    
+    <script>
+        // 게임 캔버스 설정
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 게임 상태 관리
+        const GAME_STATES = {
+            MENU: 'menu',
+            PLAYING: 'playing',
+            GAME_OVER: 'gameOver'
+        };
+        
+        let currentGameState = GAME_STATES.MENU;
+        let gameScore = 0;
+        let gameTime = 60; // 60초 게임
+        let gameTimer = null;
+        
+        // 게임 데이터
+        const gameData = {
+            score: 0,
+            combo: 0,
+            maxCombo: 0,
+            accuracy: 0,
+            totalClicks: 0,
+            successfulClicks: 0,
+            highScore: 0,
+            totalGames: 0,
+            totalPlayTime: 0
+        };
+        
+        // SHA256 해시 키 (주인님이 제공해주신 해시)
+        const SAVE_KEY = 'KvUTNCI8wgGAuvh55Yo5xIMfwRp9sDNoBQW+qrI/0BQ';
+        
+        // 저장 시스템
+        const saveSystem = {
+            // SHA256 해시 함수
+            async sha256(message) {
+                const msgBuffer = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                return hashHex;
+            },
+            
+            // 데이터 저장
+            async saveGameData() {
+                try {
+                    const dataToSave = {
+                        highScore: gameData.highScore,
+                        totalGames: gameData.totalGames,
+                        totalPlayTime: gameData.totalPlayTime,
+                        lastSaved: new Date().toISOString()
+                    };
+                    
+                    const dataString = JSON.stringify(dataToSave);
+                    const hash = await this.sha256(dataString + SAVE_KEY);
+                    
+                    const saveData = {
+                        data: dataToSave,
+                        hash: hash,
+                        timestamp: Date.now()
+                    };
+                    
+                    localStorage.setItem('clickInvadersSave', JSON.stringify(saveData));
+                    console.log('게임 데이터가 안전하게 저장되었습니다! 🔒');
+                    return true;
+                } catch (error) {
+                    console.error('저장 중 오류 발생:', error);
+                    return false;
+                }
+            },
+            
+            // 데이터 불러오기
+            async loadGameData() {
+                try {
+                    const savedData = localStorage.getItem('clickInvadersSave');
+                    if (!savedData) {
+                        console.log('저장된 데이터가 없습니다. 새 게임을 시작합니다! 🆕');
+                        return false;
+                    }
+                    
+                    const parsedData = JSON.parse(savedData);
+                    const dataString = JSON.stringify(parsedData.data);
+                    const expectedHash = await this.sha256(dataString + SAVE_KEY);
+                    
+                    // 해시 검증
+                    if (parsedData.hash !== expectedHash) {
+                        console.warn('저장 데이터가 손상되었습니다! 🔒');
+                        localStorage.removeItem('clickInvadersSave');
+                        return false;
+                    }
+                    
+                    // 데이터 복원
+                    gameData.highScore = parsedData.data.highScore || 0;
+                    gameData.totalGames = parsedData.data.totalGames || 0;
+                    gameData.totalPlayTime = parsedData.data.totalPlayTime || 0;
+                    
+                    console.log('게임 데이터를 안전하게 불러왔습니다! 📁');
+                    console.log(`최고 점수: ${gameData.highScore}`);
+                    console.log(`총 게임 수: ${gameData.totalGames}`);
+                    return true;
+                } catch (error) {
+                    console.error('데이터 불러오기 중 오류:', error);
+                    return false;
+                }
+            },
+            
+            // 자동 저장
+            async autoSave() {
+                if (currentGameState === GAME_STATES.GAME_OVER) {
+                    await this.saveGameData();
+                }
+            }
+        };
+        
+        // 외계인 배열
+        const enemies = [];
+        const civilians = []; // 민간인 (클릭하면 감점)
+        
+        // 외계인 클래스
+        class Enemy {
+            constructor() {
+                this.x = Math.random() * (canvas.width - 40);
+                this.y = -50;
+                this.width = 30 + Math.random() * 20;
+                this.height = 30 + Math.random() * 20;
+                this.speed = 1 + Math.random() * 2;
+                this.color = `hsl(${Math.random() * 60 + 120}, 70%, 50%)`; // 초록색 계열
+                this.isAlive = true;
+                this.type = 'enemy';
+            }
+            
+            update() {
+                this.y += this.speed;
+                
+                // 화면 밖으로 나가면 제거
+                if (this.y > canvas.height) {
+                    this.isAlive = false;
+                }
+            }
+            
+            draw() {
+                if (!this.isAlive) return;
+                
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // 외계인 얼굴 그리기
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2, this.y + this.height/2, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 눈 그리기
+                ctx.fillStyle = '#ff0000';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2 - 5, this.y + this.height/2 - 3, 2, 0, Math.PI * 2);
+                ctx.arc(this.x + this.width/2 + 5, this.y + this.height/2 - 3, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            isClicked(mouseX, mouseY) {
+                return mouseX >= this.x && mouseX <= this.x + this.width &&
+                       mouseY >= this.y && mouseY <= this.y + this.height;
+            }
+        }
+        
+        // 민간인 클래스
+        class Civilian {
+            constructor() {
+                this.x = Math.random() * (canvas.width - 30);
+                this.y = -40;
+                this.width = 25;
+                this.height = 25;
+                this.speed = 1 + Math.random() * 1.5;
+                this.color = '#4169E1'; // 파란색
+                this.isAlive = true;
+                this.type = 'civilian';
+            }
+            
+            update() {
+                this.y += this.speed;
+                
+                if (this.y > canvas.height) {
+                    this.isAlive = false;
+                }
+            }
+            
+            draw() {
+                if (!this.isAlive) return;
+                
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // 민간인 얼굴
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.arc(this.x + this.width/2, this.y + this.height/2, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            isClicked(mouseX, mouseY) {
+                return mouseX >= this.x && mouseX <= this.x + this.width &&
+                       mouseY >= this.y && mouseY <= this.y + this.height;
+            }
+        }
+        
+        // 게임 시작 함수
+        async function startGame() {
+            currentGameState = GAME_STATES.PLAYING;
+            gameData.score = 0;
+            gameData.combo = 0;
+            gameData.maxCombo = 0;
+            gameData.accuracy = 0;
+            gameData.totalClicks = 0;
+            gameData.successfulClicks = 0;
+            gameTime = 60;
+            
+            // 게임 통계 업데이트
+            gameData.totalGames++;
+            
+            // 배열 초기화
+            enemies.length = 0;
+            civilians.length = 0;
+            
+            // 타이머 시작
+            gameTimer = setInterval(() => {
+                gameTime--;
+                if (gameTime <= 0) {
+                    endGame();
+                }
+            }, 1000);
+            
+            // 외계인 생성 타이머
+            setInterval(() => {
+                if (currentGameState === GAME_STATES.PLAYING) {
+                    enemies.push(new Enemy());
+                }
+            }, 1500); // 1.5초마다 외계인 생성
+            
+            // 민간인 생성 타이머 (더 드물게)
+            setInterval(() => {
+                if (currentGameState === GAME_STATES.PLAYING && Math.random() < 0.3) {
+                    civilians.push(new Civilian());
+                }
+            }, 3000); // 3초마다 30% 확률로 민간인 생성
+            
+            console.log("게임이 시작되었습니다!");
+        }
+        
+        // 게임 종료 함수
+        async function endGame() {
+            currentGameState = GAME_STATES.GAME_OVER;
+            clearInterval(gameTimer);
+            
+            // 최고 점수 업데이트
+            if (gameData.score > gameData.highScore) {
+                gameData.highScore = gameData.score;
+                console.log(`🎉 새로운 최고 점수 달성! ${gameData.highScore}점!`);
+            }
+            
+            // 총 플레이 시간 업데이트
+            gameData.totalPlayTime += 60 - gameTime;
+            
+            // 자동 저장
+            await saveSystem.autoSave();
+            
+            console.log("게임 종료! 최종 점수:", gameData.score);
+        }
+        
+        // 기본 게임 루프
+        function gameLoop() {
+            // 화면 클리어
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 현재 게임 상태에 따라 다른 화면 그리기
+            switch (currentGameState) {
+                case GAME_STATES.MENU:
+                    drawMenu();
+                    break;
+                case GAME_STATES.PLAYING:
+                    drawGame();
+                    break;
+                case GAME_STATES.GAME_OVER:
+                    drawGameOver();
+                    break;
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // 메뉴 화면 그리기
+        function drawMenu() {
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '48px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Click Invaders', canvas.width / 2, 150);
+            
+            ctx.font = '24px Arial';
+            ctx.fillText('클릭하여 게임 시작!', canvas.width / 2, 250);
+            
+            ctx.font = '16px Arial';
+            ctx.fillText('마우스로 외계인을 클릭하여 제거하세요!', canvas.width / 2, 300);
+            
+            // 저장된 통계 표시
+            if (gameData.highScore > 0) {
+                ctx.fillStyle = '#ffff00';
+                ctx.font = '18px Arial';
+                ctx.fillText(`최고 점수: ${gameData.highScore}`, canvas.width / 2, 350);
+                ctx.fillText(`총 게임 수: ${gameData.totalGames}`, canvas.width / 2, 380);
+            }
+            
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '14px Arial';
+            ctx.fillText('🔒 SHA256 보안 저장 시스템', canvas.width / 2, 420);
+        }
+        
+        // 게임 화면 그리기
+        function drawGame() {
+            // 배경 그리기
+            ctx.fillStyle = '#000011';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 외계인 업데이트 및 그리기
+            updateAndDrawEnemies();
+            
+            // 민간인 업데이트 및 그리기
+            updateAndDrawCivilians();
+            
+            // UI 그리기
+            drawUI();
+        }
+        
+        // 외계인 업데이트 및 그리기
+        function updateAndDrawEnemies() {
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                enemies[i].update();
+                enemies[i].draw();
+                
+                // 죽은 외계인 제거
+                if (!enemies[i].isAlive) {
+                    enemies.splice(i, 1);
+                }
+            }
+        }
+        
+        // 민간인 업데이트 및 그리기
+        function updateAndDrawCivilians() {
+            for (let i = civilians.length - 1; i >= 0; i--) {
+                civilians[i].update();
+                civilians[i].draw();
+                
+                // 죽은 민간인 제거
+                if (!civilians[i].isAlive) {
+                    civilians.splice(i, 1);
+                }
+            }
+        }
+        
+        // 게임 오버 화면 그리기
+        function drawGameOver() {
+            // 배경
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#ff0000';
+            ctx.font = 'bold 48px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('GAME OVER', canvas.width / 2, 180);
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '24px Arial';
+            ctx.fillText(`최종 점수: ${gameData.score}`, canvas.width / 2, 200);
+            ctx.fillText(`최고 점수: ${gameData.highScore}`, canvas.width / 2, 240);
+            ctx.fillText(`최고 콤보: ${gameData.maxCombo}`, canvas.width / 2, 280);
+            ctx.fillText(`정확도: ${gameData.accuracy}%`, canvas.width / 2, 320);
+            ctx.fillText(`총 클릭: ${gameData.totalClicks}`, canvas.width / 2, 360);
+            ctx.fillText(`총 게임 수: ${gameData.totalGames}`, canvas.width / 2, 400);
+            
+            // 성과 평가
+            let performance = '';
+            if (gameData.score >= 500) performance = '🎉 대단해요!';
+            else if (gameData.score >= 300) performance = '👍 잘했어요!';
+            else if (gameData.score >= 100) performance = '😊 괜찮아요!';
+            else performance = '💪 더 연습해보세요!';
+            
+            ctx.fillStyle = '#ffff00';
+            ctx.font = '20px Arial';
+            ctx.fillText(performance, canvas.width / 2, 440);
+            
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '16px Arial';
+            ctx.fillText('클릭하여 다시 시작', canvas.width / 2, 490);
+        }
+        
+        // UI 그리기
+        function drawUI() {
+            // 정확도 계산
+            gameData.accuracy = gameData.totalClicks > 0 ? 
+                Math.round((gameData.successfulClicks / gameData.totalClicks) * 100) : 0;
+            
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText(`점수: ${gameData.score}`, 10, 30);
+            ctx.fillText(`콤보: ${gameData.combo}`, 10, 60);
+            ctx.fillText(`시간: ${gameTime}초`, 10, 90);
+            ctx.fillText(`정확도: ${gameData.accuracy}%`, 10, 120);
+            ctx.fillText(`최고점수: ${gameData.highScore}`, 10, 150);
+            
+            // 콤보 표시 (큰 폰트로)
+            if (gameData.combo > 0) {
+                ctx.fillStyle = '#ffff00';
+                ctx.font = 'bold 36px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${gameData.combo} COMBO!`, canvas.width / 2, 100);
+                ctx.textAlign = 'left';
+            }
+            
+            // 게임 설명
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '14px Arial';
+            ctx.fillText('초록색: 외계인 (+10점)', 10, canvas.height - 60);
+            ctx.fillText('파란색: 민간인 (-20점)', 10, canvas.height - 40);
+            ctx.fillText('5콤보마다 +50점 보너스!', 10, canvas.height - 20);
+        }
+        
+        // 마우스 클릭 이벤트
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            switch (currentGameState) {
+                case GAME_STATES.MENU:
+                    startGame();
+                    break;
+                case GAME_STATES.PLAYING:
+                    handleGameClick(mouseX, mouseY);
+                    break;
+                case GAME_STATES.GAME_OVER:
+                    currentGameState = GAME_STATES.MENU;
+                    break;
+            }
+        });
+        
+        // 게임 중 클릭 처리
+        function handleGameClick(mouseX, mouseY) {
+            gameData.totalClicks++;
+            
+            // 외계인 클릭 확인
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                if (enemies[i].isClicked(mouseX, mouseY)) {
+                    // 외계인 제거
+                    enemies.splice(i, 1);
+                    
+                    // 점수 추가
+                    gameData.score += 10;
+                    gameData.combo++;
+                    gameData.successfulClicks++;
+                    
+                    // 콤보 보너스
+                    if (gameData.combo % 5 === 0) {
+                        gameData.score += 50; // 콤보 보너스
+                        console.log(`${gameData.combo}콤보 달성! +50점 보너스!`);
+                    }
+                    
+                    // 최고 콤보 업데이트
+                    if (gameData.combo > gameData.maxCombo) {
+                        gameData.maxCombo = gameData.combo;
+                    }
+                    
+                    console.log("외계인 제거! +10점");
+                    return;
+                }
+            }
+            
+            // 민간인 클릭 확인
+            for (let i = civilians.length - 1; i >= 0; i--) {
+                if (civilians[i].isClicked(mouseX, mouseY)) {
+                    // 민간인 제거
+                    civilians.splice(i, 1);
+                    
+                    // 패널티
+                    gameData.score = Math.max(0, gameData.score - 20);
+                    gameData.combo = 0; // 콤보 리셋
+                    
+                    console.log("민간인 클릭! -20점, 콤보 리셋!");
+                    return;
+                }
+            }
+            
+            // 빈 공간 클릭
+            gameData.combo = 0; // 콤보 리셋
+            console.log("빈 공간 클릭! 콤보 리셋!");
+        }
+        
+        // 게임 초기화 및 시작
+        async function initializeGame() {
+            // 저장된 데이터 불러오기
+            await saveSystem.loadGameData();
+            
+            // 게임 루프 시작
+            gameLoop();
+            console.log("Click Invaders 게임이 시작되었습니다! 🔒 SHA256 보안 저장 시스템 활성화!");
+        }
+        
+        // 게임 시작
+        initializeGame();
+    </script>
+</body>
+</html> 
