@@ -3,548 +3,990 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SANS Kids VibeCoding - AI와 함께하는 어린이 게임 개발 워크샵">
-    <meta name="keywords" content="SANS Kids, VibeCoding, AI 교육, 어린이 코딩, 게임 개발, Cursor AI">
-    <meta name="author" content="Jay Lee, Jinyong Shin, Jiwoong Kim">
-    <title>SANS Kids VibeCoding - AI와 함께하는 어린이 게임 개발 워크샵</title>
+    <title>Space Shooter Final - 최종 2D 슈팅 게임</title>
     <style>
-        :root {
-            --primary-color: #ff6b6b;
-            --secondary-color: #4ecdc4;
-            --text-color: #2d3436;
-            --bg-color: #f8f9fa;
-            --card-bg: #ffffff;
-            --shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            line-height: 1.6;
-            color: var(--text-color);
-            background-color: var(--bg-color);
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* Header */
-        header {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: 60px 0;
-            text-align: center;
-        }
-
-        header h1 {
-            font-size: 3em;
-            margin-bottom: 20px;
-            animation: fadeInDown 1s ease;
-        }
-
-        header p {
-            font-size: 1.3em;
-            opacity: 0.9;
-            animation: fadeInUp 1s ease;
-        }
-
-        /* Navigation */
-        nav {
-            background: white;
-            box-shadow: var(--shadow);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        nav ul {
-            list-style: none;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #0c0c0c, #1a1a2e);
+            font-family: 'Arial', sans-serif;
             display: flex;
             justify-content: center;
-            padding: 20px 0;
-            flex-wrap: wrap;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
         }
-
-        nav li {
-            margin: 0 20px;
-        }
-
-        nav a {
-            text-decoration: none;
-            color: var(--text-color);
-            font-weight: 600;
-            transition: color 0.3s;
-        }
-
-        nav a:hover {
-            color: var(--primary-color);
-        }
-
-        /* Main Content */
-        main {
-            padding: 60px 0;
-        }
-
-        section {
-            margin-bottom: 80px;
-        }
-
-        h2 {
-            font-size: 2.5em;
-            margin-bottom: 30px;
+        
+        #gameContainer {
             text-align: center;
-            color: var(--primary-color);
         }
-
-        h3 {
-            font-size: 1.8em;
-            margin-bottom: 20px;
-            color: var(--text-color);
+        
+        #gameCanvas {
+            border: 3px solid #00ffff;
+            background: #000011;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
         }
-
-        /* Feature Cards */
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 30px;
-            margin-top: 40px;
-        }
-
-        .feature-card {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: var(--shadow);
-            text-align: center;
-            transition: transform 0.3s, box-shadow 0.3s;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
-        }
-
-        .feature-icon {
-            font-size: 3em;
+        
+        h1 {
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
             margin-bottom: 20px;
         }
-
-        /* Workflow Gallery */
-        .workflow-gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 40px;
-            margin-top: 40px;
-        }
-
-        .workflow-item {
-            background: var(--card-bg);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            transition: transform 0.3s;
-        }
-
-        .workflow-item:hover {
-            transform: scale(1.02);
-        }
-
-        .workflow-item img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-        }
-
-        .workflow-content {
-            padding: 25px;
-        }
-
-        .workflow-badge {
-            display: inline-block;
-            background: var(--secondary-color);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9em;
-            margin-bottom: 10px;
-        }
-
-        /* Game Demo Button */
-        .demo-button {
-            display: inline-block;
-            background: var(--primary-color);
-            color: white;
-            padding: 12px 30px;
-            border-radius: 25px;
-            text-decoration: none;
-            margin-top: 15px;
-            transition: background 0.3s, transform 0.3s;
-        }
-
-        .demo-button:hover {
-            background: #e85555;
-            transform: translateY(-2px);
-        }
-
-        /* Age Groups */
-        .age-groups {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            margin-top: 40px;
-        }
-
-        .age-card {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: var(--shadow);
-        }
-
-        .age-badge {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            display: inline-block;
-            padding: 10px 20px;
-            border-radius: 25px;
-            font-weight: bold;
-            margin-bottom: 15px;
-        }
-
-
-        /* Footer */
-        footer {
-            background: var(--text-color);
-            color: white;
-            text-align: center;
-            padding: 40px 0;
-            margin-top: 80px;
-        }
-
-        footer a {
-            color: var(--secondary-color);
-            text-decoration: none;
-        }
-
-        /* Animations */
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            header h1 {
-                font-size: 2em;
-            }
-            
-            nav ul {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            nav li {
-                margin: 5px 0;
-            }
+        
+        .instructions {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #cccccc;
         }
     </style>
 </head>
 <body>
-    <header>
-        <div class="container">
-            <h1>🎮 SANS Kids VibeCoding</h1>
-            <p>AI와 함께하는 어린이 게임 개발 워크샵</p>
+    <div id="gameContainer">
+        <h1>🚀 Space Shooter Final 🚀</h1>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div class="instructions">
+            A/D: 이동 | SPACE: 총알 발사 | 모든 적이 공격합니다!
         </div>
-    </header>
-
-    <nav>
-        <ul>
-            <li><a href="#about">소개</a></li>
-            <li><a href="#features">특징</a></li>
-            <li><a href="#workflows">교육 방식</a></li>
-            <li><a href="#ages">연령별 안내</a></li>
-            <li><a href="ai-rules-generator.html" style="background: var(--primary-color); color: white; padding: 8px 16px; border-radius: 20px;">🎯 AI 맞춤 설정</a></li>
-            <li><a href="#demo">데모</a></li>
-            <li><a href="https://github.com/jayleekr/sans-kids-school-2025" target="_blank">GitHub</a></li>
-        </ul>
-    </nav>
-
-    <main class="container">
-        <section id="about">
-            <h2>🌟 SANS Kids가 만드는 새로운 교육</h2>
-            <p style="text-align: center; font-size: 1.2em; margin-bottom: 40px;">
-                코딩을 배우지 않고도 게임을 만들 수 있어요!<br>
-                <strong>"문제 설정, 분해, AI 관리 능력"</strong>을 기르는 혁신적인 교육 프로그램입니다.
-            </p>
-
-            <div class="features">
-                <div class="feature-card">
-                    <div class="feature-icon">🚫🐛</div>
-                    <h3>디버깅 없는 개발</h3>
-                    <p>에러가 나도 게임은 계속 실행! 좌절 없이 즐겁게 배워요.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">⚡</div>
-                    <h3>즉각적인 피드백</h3>
-                    <p>저장하면 10초 내 결과 확인. 빠른 피드백으로 몰입도 UP!</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📄</div>
-                    <h3>단일 HTML 파일</h3>
-                    <p>복잡한 설정 NO! 하나의 파일로 모든 것을 만들어요.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🤖</div>
-                    <h3>AI 선생님</h3>
-                    <p>5가지 AI 페르소나가 아이의 학습 스타일에 맞춰 가르쳐요.</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="workflows">
-            <h2>🎯 5가지 AI 교육 방식</h2>
-            <p style="text-align: center; font-size: 1.1em; margin-bottom: 40px;">
-                아이의 성향과 연령에 맞는 최적의 학습 방법을 선택하세요
-            </p>
-
-            <div class="workflow-gallery">
-                <div class="workflow-item">
-                    <img src="images/workflows/workflow-1-demo.png" alt="친근한 선생님 데모">
-                    <div class="workflow-content">
-                        <span class="workflow-badge">8-10세 추천</span>
-                        <h3>👨‍🏫 친근한 선생님</h3>
-                        <p>격려와 칭찬으로 자신감을 키워주는 따뜻한 접근법. "잘했어요! 우리 같이 더 멋진 걸 만들어볼까요?"</p>
-                        <a href="examples/workflow-demos/workflow-1-banana-hero-game.html" class="demo-button">게임 체험하기</a>
-                    </div>
-                </div>
-
-                <div class="workflow-item">
-                    <img src="images/workflows/workflow-2-demo.png" alt="문제 해결자 데모">
-                    <div class="workflow-content">
-                        <span class="workflow-badge">11-13세 추천</span>
-                        <h3>🔍 문제 해결자</h3>
-                        <p>소크라테스식 문답법으로 스스로 답을 찾도록 유도. "왜 그렇게 생각했니? 다른 방법은 없을까?"</p>
-                        <a href="examples/workflow-demos/workflow-2-problem-solver-game.html" class="demo-button">게임 체험하기</a>
-                    </div>
-                </div>
-
-                <div class="workflow-item">
-                    <img src="images/workflows/workflow-3-demo.png" alt="빠른 구현 데모">
-                    <div class="workflow-content">
-                        <span class="workflow-badge">14-16세 추천</span>
-                        <h3>⚡ 빠른 구현</h3>
-                        <p>즉각적인 결과물로 성취감을 주는 실용적 접근. "바로 만들어보자! 5분 안에 완성할 수 있어!"</p>
-                        <a href="examples/workflow-demos/workflow-3-quick-implementation.html" class="demo-button">게임 체험하기</a>
-                    </div>
-                </div>
-
-                <div class="workflow-item">
-                    <img src="images/workflows/workflow-4-demo.png" alt="스토리텔링 데모">
-                    <div class="workflow-content">
-                        <span class="workflow-badge">8-10세 추천</span>
-                        <h3>📖 스토리텔링</h3>
-                        <p>이야기와 함께 코드를 배우는 몰입형 학습. "용사가 드래곤을 물리치려면 어떤 능력이 필요할까?"</p>
-                        <a href="examples/workflow-demos/workflow-4-storytelling-adventure.html" class="demo-button">게임 체험하기</a>
-                    </div>
-                </div>
-
-                <div class="workflow-item">
-                    <img src="images/workflows/workflow-5-demo.png" alt="체크리스트 데모">
-                    <div class="workflow-content">
-                        <span class="workflow-badge">11-13세 추천</span>
-                        <h3>✅ 체크리스트</h3>
-                        <p>체계적인 단계별 접근으로 복잡한 프로젝트도 완성. "1단계 완료! 다음은 뭘 해볼까?"</p>
-                        <a href="examples/workflow-demos/workflow-5-checklist-project.html" class="demo-button">게임 체험하기</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="ages">
-            <h2>👶 연령별 맞춤 교육</h2>
-            <div class="age-groups">
-                <div class="age-card">
-                    <span class="age-badge">8-10세</span>
-                    <h3>초등 저학년</h3>
-                    <ul>
-                        <li>🎮 "캐릭터가 움직이게 해주세요"</li>
-                        <li>🎨 "배경을 파란색으로 바꿔주세요"</li>
-                        <li>🔊 "점프할 때 소리가 나게 해주세요"</li>
-                        <li>💬 AI와 간단한 대화로 게임 만들기</li>
-                    </ul>
-                    <p style="margin-top: 15px;"><strong>추천:</strong> 친근한 선생님, 스토리텔링</p>
-                </div>
-
-                <div class="age-card">
-                    <span class="age-badge">11-13세</span>
-                    <h3>초등 고학년</h3>
-                    <ul>
-                        <li>⚔️ "적이 주인공에 닿으면 게임오버"</li>
-                        <li>🎯 "점수가 10점씩 올라가게 해주세요"</li>
-                        <li>🎮 "스테이지를 3개 만들어주세요"</li>
-                        <li>🤔 게임 규칙을 설계하고 AI에게 설명하기</li>
-                    </ul>
-                    <p style="margin-top: 15px;"><strong>추천:</strong> 문제 해결자, 체크리스트</p>
-                </div>
-
-                <div class="age-card">
-                    <span class="age-badge">14-16세</span>
-                    <h3>중학생</h3>
-                    <ul>
-                        <li>🏗️ "RPG 게임처럼 레벨업 시스템 추가"</li>
-                        <li>📊 "아이템 인벤토리를 만들어주세요"</li>
-                        <li>🎮 "보스전이 있는 게임으로 발전시켜요"</li>
-                        <li>🚀 복잡한 게임 기획을 AI와 함께 구현</li>
-                    </ul>
-                    <p style="margin-top: 15px;"><strong>추천:</strong> 빠른 구현, 문제 해결자</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="demo">
-            <h2>🤖 AI 에이전트와 대화하는 방법</h2>
-            <p style="text-align: center; margin-bottom: 30px;">
-                코딩을 몰라도 괜찮아요! AI에게 원하는 것을 말하면 됩니다
-            </p>
-            
-            <div style="background: #f0f8ff; padding: 40px; border-radius: 15px; margin: 30px 0;">
-                <h3 style="color: var(--primary-color); margin-bottom: 30px; text-align: center;">
-                    💬 실제 대화 예시
-                </h3>
-                
-                <div style="max-width: 800px; margin: 0 auto;">
-                    <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: var(--shadow);">
-                        <p style="color: #2ecc71; font-weight: bold; margin-bottom: 10px;">👦 아이:</p>
-                        <p style="font-size: 1.1em;">"원숭이가 하늘을 날아다니는 게임을 만들고 싶어요!"</p>
-                    </div>
-                    
-                    <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: var(--shadow);">
-                        <p style="color: #3498db; font-weight: bold; margin-bottom: 10px;">🤖 AI:</p>
-                        <p style="font-size: 1.1em;">"좋아요! 원숭이가 날아다니는 게임을 만들어드릴게요. 키보드로 조작할까요, 아니면 마우스로 조작할까요?"</p>
-                    </div>
-                    
-                    <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: var(--shadow);">
-                        <p style="color: #2ecc71; font-weight: bold; margin-bottom: 10px;">👦 아이:</p>
-                        <p style="font-size: 1.1em;">"키보드로요! 그리고 바나나도 던질 수 있으면 좋겠어요!"</p>
-                    </div>
-                    
-                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: var(--shadow);">
-                        <p style="color: #3498db; font-weight: bold; margin-bottom: 10px;">🤖 AI:</p>
-                        <p style="font-size: 1.1em;">"알겠어요! 방향키로 원숭이를 움직이고, 스페이스바로 바나나를 던지는 게임을 만들었어요. 실행해보세요!"</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="features" style="margin-top: 50px;">
-                <div class="feature-card">
-                    <h3>🎯 문제 정의하기</h3>
-                    <p>"어떤 게임을 만들고 싶니?"<br>
-                    아이디어를 명확하게 표현하는 법을 배워요</p>
-                </div>
-                <div class="feature-card">
-                    <h3>🧩 문제 분해하기</h3>
-                    <p>"게임에 뭐가 필요할까?"<br>
-                    큰 문제를 작은 단위로 나누는 법을 익혀요</p>
-                </div>
-                <div class="feature-card">
-                    <h3>🤝 AI와 소통하기</h3>
-                    <p>"이렇게 바꿔줄 수 있어?"<br>
-                    AI와 효과적으로 대화하는 방법을 터득해요</p>
-                </div>
-                <div class="feature-card">
-                    <h3>🔄 반복 개선하기</h3>
-                    <p>"더 재미있게 만들어보자!"<br>
-                    지속적인 개선을 통해 완성도를 높여요</p>
-                </div>
-            </div>
-        </section>
-
-        <section style="text-align: center; padding: 60px 0;">
-            <h2>🚀 지금 시작하세요!</h2>
-            <p style="font-size: 1.2em; margin-bottom: 30px;">
-                AI와 함께하는 신나는 게임 개발의 세계로 초대합니다
-            </p>
-            <a href="https://github.com/jayleekr/sans-kids-school-2025" class="demo-button" style="font-size: 1.2em; padding: 15px 40px;">
-                GitHub에서 시작하기
-            </a>
-        </section>
-    </main>
-
-    <footer>
-        <div class="container">
-            <p>© 2025 SANS Kids VibeCoding</p>
-            <p>Contributors: Jay Lee, Jinyong Shin, Jiwoong Kim</p>
-            <p><a href="https://github.com/jayleekr/sans-kids-school-2025">GitHub Repository</a></p>
-        </div>
-    </footer>
-
+    </div>
+    
     <script>
-        // Smooth scrolling for navigation links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-            });
-        });
-
-        // Add animation on scroll
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -100px 0px'
+        // ===== 게임 설정 =====
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 게임 상태
+        const GAME_STATES = {
+            MENU: 'menu',
+            PLAYING: 'playing',
+            GAME_OVER: 'gameOver'
         };
-
-        const observer = new IntersectionObserver(function(entries) {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '0';
-                    entry.target.style.transform = 'translateY(30px)';
-                    
-                    setTimeout(() => {
-                        entry.target.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-                        entry.target.style.opacity = '1';
-                        entry.target.style.transform = 'translateY(0)';
-                    }, 100);
-                    
-                    observer.unobserve(entry.target);
+        
+        let currentGameState = GAME_STATES.MENU;
+        let gameScore = 0;
+        let gameTime = 300;
+        let gameTimer = null;
+        let currentStage = 1;
+        
+        // ===== 게임 객체들 =====
+        
+        // 플레이어
+        const player = {
+            x: canvas.width / 2,
+            y: canvas.height - 80,
+            width: 40,
+            height: 40,
+            speed: 5,
+            color: '#00ffff',
+            health: 100,
+            maxHealth: 100,
+            powerLevel: 1,
+            shield: 0,
+            bulletCount: 1,
+            maxBulletCount: 5
+        };
+        
+        // 총알 시스템
+        const bullets = [];
+        let lastBulletTime = 0;
+        const BULLET_COOLDOWN = 250;
+        
+        // 적 시스템
+        const enemies = [];
+        let lastEnemySpawnTime = 0;
+        const ENEMY_SPAWN_RATE = 2000;
+        let enemiesKilled = 0;
+        
+        // 적 총알 시스템
+        const enemyBullets = [];
+        
+        // 보스 시스템
+        let boss = null;
+        let bossMissiles = [];
+        let lastBossMissileTime = 0;
+        const BOSS_MISSILE_RATE = 3000;
+        
+        // 파워업 시스템
+        const powerUps = [];
+        let lastPowerUpTime = 0;
+        const POWERUP_SPAWN_RATE = 10000;
+        
+        // 파티클 시스템
+        const particles = [];
+        
+        // 키보드 입력
+        const keys = {};
+        
+        // ===== 클래스 정의 =====
+        
+        class Particle {
+            constructor(x, y, color, speed = 2, life = 30) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * speed;
+                this.vy = (Math.random() - 0.5) * speed;
+                this.color = color;
+                this.life = life;
+                this.maxLife = life;
+                this.size = Math.random() * 3 + 1;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life--;
+            }
+            
+            draw() {
+                const alpha = this.life / this.maxLife;
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = alpha;
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+                ctx.globalAlpha = 1;
+            }
+            
+            isDead() {
+                return this.life <= 0;
+            }
+        }
+        
+        class PowerUp {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.width = 20;
+                this.height = 20;
+                this.type = type;
+                this.speed = 1;
+                this.color = this.getColor();
+            }
+            
+            getColor() {
+                switch(this.type) {
+                    case 'double': return '#ffff00';
+                    case 'laser': return '#ff00ff';
+                    case 'shield': return '#00ffff';
+                    case 'health': return '#00ff00';
+                    case 'bullet': return '#ff8800';
+                    default: return '#ffffff';
                 }
-            });
-        }, observerOptions);
-
-        // Observe all feature cards and workflow items
-        document.querySelectorAll('.feature-card, .workflow-item, .age-card').forEach(el => {
-            observer.observe(el);
+            }
+            
+            update() {
+                this.y += this.speed;
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                ctx.fillStyle = '#000000';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.getIcon(), this.x + 10, this.y + 15);
+            }
+            
+            getIcon() {
+                switch(this.type) {
+                    case 'double': return '2';
+                    case 'laser': return 'L';
+                    case 'shield': return 'S';
+                    case 'health': return 'H';
+                    case 'bullet': return 'B';
+                    default: return '?';
+                }
+            }
+            
+            isOffScreen() {
+                return this.y > canvas.height;
+            }
+            
+            isCollected() {
+                return this.x < player.x + player.width &&
+                       this.x + this.width > player.x &&
+                       this.y < player.y + player.height &&
+                       this.y + this.height > player.y;
+            }
+        }
+        
+        class Bullet {
+            constructor(x, y, type = 'normal') {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.width = type === 'laser' ? 6 : 4;
+                this.height = type === 'laser' ? 20 : 12;
+                this.speed = type === 'laser' ? 12 : 8;
+                this.color = type === 'laser' ? '#ff00ff' : '#ffff00';
+                this.damage = type === 'laser' ? 3 : 1;
+            }
+            
+            update() {
+                this.y -= this.speed;
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                if (this.type === 'laser') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(this.x + 1, this.y, 2, this.height);
+                }
+            }
+            
+            isOffScreen() {
+                return this.y < -this.height;
+            }
+        }
+        
+        class EnemyBullet {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.width = 4;
+                this.height = 8;
+                this.speed = 3;
+                this.color = '#ff0000';
+            }
+            
+            update() {
+                this.y += this.speed;
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+            }
+            
+            isOffScreen() {
+                return this.y > canvas.height;
+            }
+            
+            isHitPlayer() {
+                return this.x < player.x + player.width &&
+                       this.x + this.width > player.x &&
+                       this.y < player.y + player.height &&
+                       this.y + this.height > player.y;
+            }
+        }
+        
+        class Enemy {
+            constructor(type = 'normal') {
+                this.x = Math.random() * (canvas.width - 30);
+                this.y = -30;
+                this.type = type;
+                this.width = 30;
+                this.height = 30;
+                this.speed = this.getSpeed();
+                this.color = this.getColor();
+                this.health = this.getHealth();
+                this.maxHealth = this.health;
+                this.lastShotTime = 0;
+                this.shotCooldown = this.getShotCooldown();
+            }
+            
+            getSpeed() {
+                switch(this.type) {
+                    case 'fast': return 4 + Math.random() * 2;
+                    case 'tank': return 1 + Math.random() * 1;
+                    default: return 2 + Math.random() * 2;
+                }
+            }
+            
+            getColor() {
+                switch(this.type) {
+                    case 'fast': return '#ff6600';
+                    case 'tank': return '#8B4513';
+                    default: return `hsl(${Math.random() * 60 + 300}, 70%, 50%)`;
+                }
+            }
+            
+            getHealth() {
+                switch(this.type) {
+                    case 'fast': return 1;
+                    case 'tank': return 3;
+                    default: return 1;
+                }
+            }
+            
+            getShotCooldown() {
+                switch(this.type) {
+                    case 'fast': return 1500; // 1.5초마다
+                    case 'tank': return 3000; // 3초마다
+                    default: return 2000; // 2초마다
+                }
+            }
+            
+            update() {
+                this.y += this.speed;
+                
+                // 적 총알 발사
+                const currentTime = Date.now();
+                if (currentTime - this.lastShotTime > this.shotCooldown && this.y > 0) {
+                    enemyBullets.push(new EnemyBullet(this.x + this.width/2 - 2, this.y + this.height));
+                    this.lastShotTime = currentTime;
+                }
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                if (this.type === 'tank' && this.health < this.maxHealth) {
+                    const hpBarWidth = this.width;
+                    const hpBarHeight = 4;
+                    const hpPercentage = this.health / this.maxHealth;
+                    
+                    ctx.fillStyle = '#ff0000';
+                    ctx.fillRect(this.x, this.y - 8, hpBarWidth, hpBarHeight);
+                    ctx.fillStyle = '#00ff00';
+                    ctx.fillRect(this.x, this.y - 8, hpBarWidth * hpPercentage, hpBarHeight);
+                }
+                
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(this.x + 5, this.y + 5, 20, 5);
+                ctx.fillRect(this.x + 5, this.y + 15, 20, 5);
+            }
+            
+            isOffScreen() {
+                return this.y > canvas.height;
+            }
+            
+            isHit(bullet) {
+                return bullet.x < this.x + this.width &&
+                       bullet.x + bullet.width > this.x &&
+                       bullet.y < this.y + this.height &&
+                       bullet.y + bullet.height > this.y;
+            }
+            
+            takeDamage(damage) {
+                this.health -= damage;
+                return this.health <= 0;
+            }
+        }
+        
+        class Boss {
+            constructor() {
+                this.x = canvas.width / 2 - 50;
+                this.y = 50;
+                this.width = 100;
+                this.height = 80;
+                this.health = 50 + (currentStage - 1) * 15;
+                this.maxHealth = this.health;
+                this.color = '#ff0000';
+                this.speed = 2 + (currentStage - 1) * 0.5;
+                this.direction = 1;
+                this.attackPattern = 0;
+                this.attackTimer = 0;
+                this.missileCooldown = Math.max(3000 - (currentStage - 1) * 200, 1000);
+            }
+            
+            update() {
+                this.x += this.speed * this.direction;
+                
+                if (this.x <= 0 || this.x >= canvas.width - this.width) {
+                    this.direction *= -1;
+                }
+                
+                this.attackTimer++;
+                if (this.attackTimer > 180) {
+                    this.attackPattern = (this.attackPattern + 1) % 3;
+                    this.attackTimer = 0;
+                }
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(this.x + 20, this.y + 10, 60, 20);
+                ctx.fillRect(this.x + 30, this.y + 40, 40, 20);
+                
+                const hpBarWidth = this.width;
+                const hpBarHeight = 8;
+                const hpPercentage = this.health / this.maxHealth;
+                
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(this.x, this.y - 15, hpBarWidth, hpBarHeight);
+                ctx.fillStyle = '#00ff00';
+                ctx.fillRect(this.x, this.y - 15, hpBarWidth * hpPercentage, hpBarHeight);
+            }
+            
+            isHit(bullet) {
+                return bullet.x < this.x + this.width &&
+                       bullet.x + bullet.width > this.x &&
+                       bullet.y < this.y + this.height &&
+                       bullet.y + bullet.height > this.y;
+            }
+        }
+        
+        class BossMissile {
+            constructor(x, y, pattern = 0) {
+                this.x = x;
+                this.y = y;
+                this.width = 8;
+                this.height = 20;
+                this.speed = 4;
+                this.color = '#ff6600';
+                this.pattern = pattern;
+                this.vx = pattern === 1 ? 2 : pattern === 2 ? -2 : 0;
+            }
+            
+            update() {
+                this.y += this.speed;
+                this.x += this.vx;
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+            }
+            
+            isOffScreen() {
+                return this.y > canvas.height || this.x < -10 || this.x > canvas.width + 10;
+            }
+            
+            isHitPlayer() {
+                return this.x < player.x + player.width &&
+                       this.x + this.width > player.x &&
+                       this.y < player.y + player.height &&
+                       this.y + this.height > player.y;
+            }
+        }
+        
+        // ===== 게임 함수들 =====
+        
+        function startGame() {
+            currentGameState = GAME_STATES.PLAYING;
+            gameScore = 0;
+            gameTime = 300;
+            enemiesKilled = 0;
+            currentStage = 1;
+            player.powerLevel = 1;
+            player.shield = 0;
+            player.bulletCount = 1;
+            
+            // 배열 초기화
+            bullets.length = 0;
+            enemies.length = 0;
+            enemyBullets.length = 0;
+            bossMissiles.length = 0;
+            powerUps.length = 0;
+            particles.length = 0;
+            boss = null;
+            
+            // 타이머 시작
+            gameTimer = setInterval(() => {
+                gameTime--;
+                if (gameTime <= 0) {
+                    endGame();
+                }
+            }, 1000);
+            
+            console.log("게임 시작! 스테이지", currentStage);
+        }
+        
+        function endGame() {
+            currentGameState = GAME_STATES.GAME_OVER;
+            clearInterval(gameTimer);
+            console.log("게임 종료! 점수:", gameScore);
+        }
+        
+        // ===== 업데이트 함수들 =====
+        
+        function updatePlayer() {
+            if (keys['a'] && player.x > 0) {
+                player.x -= player.speed;
+            }
+            if (keys['d'] && player.x < canvas.width - player.width) {
+                player.x += player.speed;
+            }
+        }
+        
+        function updateBullets() {
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                bullets[i].update();
+                
+                if (bullets[i].isOffScreen()) {
+                    bullets.splice(i, 1);
+                }
+            }
+        }
+        
+        function updateEnemies() {
+            if (!boss) {
+                const currentTime = Date.now();
+                if (currentTime - lastEnemySpawnTime > ENEMY_SPAWN_RATE) {
+                    const types = ['normal', 'fast', 'tank'];
+                    const weights = [0.6, 0.3, 0.1];
+                    const random = Math.random();
+                    let selectedType = 'normal';
+                    
+                    let cumulative = 0;
+                    for (let i = 0; i < types.length; i++) {
+                        cumulative += weights[i];
+                        if (random < cumulative) {
+                            selectedType = types[i];
+                            break;
+                        }
+                    }
+                    
+                    enemies.push(new Enemy(selectedType));
+                    lastEnemySpawnTime = currentTime;
+                }
+            }
+            
+            // 적 총알 업데이트
+            for (let i = enemyBullets.length - 1; i >= 0; i--) {
+                enemyBullets[i].update();
+                
+                if (enemyBullets[i].isOffScreen()) {
+                    enemyBullets.splice(i, 1);
+                }
+            }
+            
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                enemies[i].update();
+                
+                if (enemies[i].isOffScreen()) {
+                    enemies.splice(i, 1);
+                }
+            }
+        }
+        
+        function updatePowerUps() {
+            const currentTime = Date.now();
+            if (currentTime - lastPowerUpTime > POWERUP_SPAWN_RATE) {
+                const types = ['double', 'laser', 'shield', 'health', 'bullet'];
+                const weights = [0.25, 0.2, 0.2, 0.2, 0.15];
+                const random = Math.random();
+                let selectedType = 'double';
+                
+                let cumulative = 0;
+                for (let i = 0; i < types.length; i++) {
+                    cumulative += weights[i];
+                    if (random < cumulative) {
+                        selectedType = types[i];
+                        break;
+                    }
+                }
+                
+                powerUps.push(new PowerUp(
+                    Math.random() * (canvas.width - 20),
+                    -20,
+                    selectedType
+                ));
+                lastPowerUpTime = currentTime;
+            }
+            
+            for (let i = powerUps.length - 1; i >= 0; i--) {
+                powerUps[i].update();
+                
+                if (powerUps[i].isOffScreen()) {
+                    powerUps.splice(i, 1);
+                } else if (powerUps[i].isCollected()) {
+                    collectPowerUp(powerUps[i]);
+                    powerUps.splice(i, 1);
+                }
+            }
+        }
+        
+        function updateBoss() {
+            if (boss) {
+                boss.update();
+                
+                const currentTime = Date.now();
+                if (currentTime - lastBossMissileTime > boss.missileCooldown) {
+                    switch(boss.attackPattern) {
+                        case 0:
+                            bossMissiles.push(new BossMissile(boss.x + boss.width / 2 - 4, boss.y + boss.height));
+                            break;
+                        case 1:
+                            bossMissiles.push(new BossMissile(boss.x + 20, boss.y + boss.height, 1));
+                            bossMissiles.push(new BossMissile(boss.x + boss.width - 20, boss.y + boss.height, 2));
+                            break;
+                        case 2:
+                            // 연속 공격 - 즉시 모든 미사일 생성
+                            const missileCount = 3 + Math.floor(currentStage / 2);
+                            for (let i = 0; i < missileCount; i++) {
+                                bossMissiles.push(new BossMissile(boss.x + boss.width / 2 - 4, boss.y + boss.height));
+                            }
+                            break;
+                    }
+                    lastBossMissileTime = currentTime;
+                }
+            }
+        }
+        
+        function updateBossMissiles() {
+            for (let i = bossMissiles.length - 1; i >= 0; i--) {
+                bossMissiles[i].update();
+                
+                if (bossMissiles[i].isOffScreen()) {
+                    bossMissiles.splice(i, 1);
+                }
+            }
+        }
+        
+        function updateParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                
+                if (particles[i].isDead()) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+        
+        function createParticles(x, y, color, count = 5) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+        
+        function collectPowerUp(powerUp) {
+            switch(powerUp.type) {
+                case 'double':
+                    player.powerLevel = Math.min(player.powerLevel + 1, 5);
+                    createParticles(powerUp.x + 10, powerUp.y + 10, '#ffff00', 10);
+                    console.log("더블샷 파워업! 레벨:", player.powerLevel);
+                    break;
+                case 'laser':
+                    player.powerLevel = Math.min(player.powerLevel + 2, 7);
+                    createParticles(powerUp.x + 10, powerUp.y + 10, '#ff00ff', 15);
+                    console.log("레이저 파워업! 레벨:", player.powerLevel);
+                    break;
+                case 'shield':
+                    player.shield = Math.min(player.shield + 30, 100);
+                    createParticles(powerUp.x + 10, powerUp.y + 10, '#00ffff', 12);
+                    console.log("쉴드 파워업! HP:", player.shield);
+                    break;
+                case 'health':
+                    const healthItemHealAmount = 50; // HP 아이템은 더 많이 회복
+                    player.health = Math.min(player.health + healthItemHealAmount, player.maxHealth);
+                    createParticles(powerUp.x + 10, powerUp.y + 10, '#00ff00', 12);
+                    console.log("HP 회복 아이템! +" + healthItemHealAmount + " HP (현재 HP:", player.health + ")");
+                    break;
+                case 'bullet':
+                    player.bulletCount = Math.min(player.bulletCount + 1, player.maxBulletCount);
+                    createParticles(powerUp.x + 10, powerUp.y + 10, '#ff8800', 10);
+                    console.log("총알 개수 증가! 총알:", player.bulletCount);
+                    break;
+            }
+        }
+        
+        function checkCollisions() {
+            // 총알과 적 충돌 체크
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    if (enemies[j].isHit(bullets[i])) {
+                        const enemy = enemies[j];
+                        const bullet = bullets[i];
+                        
+                        if (enemy.takeDamage(bullet.damage)) {
+                            enemies.splice(j, 1);
+                            gameScore += enemy.type === 'tank' ? 30 : 10;
+                            enemiesKilled++;
+                            createParticles(enemy.x + enemy.width/2, enemy.y + enemy.height/2, enemy.color, 8);
+                            console.log("적 제거! +" + (enemy.type === 'tank' ? 30 : 10) + "점 (총", enemiesKilled, "마리)");
+                            
+                            // 적 처치 시 HP 회복
+                            const healAmount = enemy.type === 'tank' ? 15 : 5; // 탱크는 더 많이 회복
+                            player.health = Math.min(player.health + healAmount, player.maxHealth);
+                            createParticles(enemy.x + enemy.width/2, enemy.y + enemy.height/2, '#00ff00', 5);
+                            console.log("HP 회복! +" + healAmount + " (현재 HP:", player.health + ")");
+                            
+                            if (enemiesKilled >= 50 && !boss) {
+                                boss = new Boss();
+                                console.log("보스 등장! 스테이지", currentStage);
+                            }
+                        }
+                        bullets.splice(i, 1);
+                        break;
+                    }
+                }
+            }
+            
+            // 총알과 보스 충돌 체크
+            if (boss) {
+                for (let i = bullets.length - 1; i >= 0; i--) {
+                    if (boss.isHit(bullets[i])) {
+                        const bulletX = bullets[i].x;
+                        const bulletY = bullets[i].y;
+                        bullets.splice(i, 1);
+                        boss.health--;
+                        gameScore += 20;
+                        createParticles(bulletX, bulletY, '#ff0000', 5);
+                        console.log("보스 피격! HP:", boss.health);
+                        
+                        if (boss.health <= 0) {
+                            boss = null;
+                            bossMissiles.length = 0;
+                            gameScore += 500;
+                            currentStage++;
+                            enemiesKilled = 0;
+                            
+                            // 보스 처치 시 대량 HP 회복
+                            const bossHealAmount = 50;
+                            player.health = Math.min(player.health + bossHealAmount, player.maxHealth);
+                            createParticles(canvas.width/2, 100, '#ff0000', 20);
+                            createParticles(canvas.width/2, 150, '#00ff00', 15);
+                            console.log("보스 처치! 다음 스테이지로!", currentStage);
+                            console.log("보스 처치 보너스! HP +" + bossHealAmount + " (현재 HP:", player.health + ")");
+                        }
+                        break;
+                    }
+                }
+            }
+            
+            // 보스 미사일과 플레이어 충돌 체크
+            for (let i = bossMissiles.length - 1; i >= 0; i--) {
+                if (bossMissiles[i].isHitPlayer()) {
+                    bossMissiles.splice(i, 1);
+                    
+                    if (player.shield > 0) {
+                        player.shield -= 20;
+                        createParticles(player.x + player.width/2, player.y + player.height/2, '#00ffff', 10);
+                        console.log("쉴드 피격! 쉴드:", player.shield);
+                    } else {
+                        player.health -= 20;
+                        createParticles(player.x + player.width/2, player.y + player.height/2, '#ff0000', 10);
+                        console.log("플레이어 피격! HP:", player.health);
+                    }
+                    
+                    if (player.health <= 0) {
+                        endGame();
+                    }
+                }
+            }
+            
+            // 적 총알과 플레이어 충돌 체크
+            for (let i = enemyBullets.length - 1; i >= 0; i--) {
+                if (enemyBullets[i].isHitPlayer()) {
+                    enemyBullets.splice(i, 1);
+                    
+                    if (player.shield > 0) {
+                        player.shield -= 10;
+                        createParticles(player.x + player.width/2, player.y + player.height/2, '#00ffff', 8);
+                        console.log("쉴드 피격! 쉴드:", player.shield);
+                    } else {
+                        player.health -= 10;
+                        createParticles(player.x + player.width/2, player.y + player.height/2, '#ff0000', 8);
+                        console.log("플레이어 피격! HP:", player.health);
+                    }
+                    
+                    if (player.health <= 0) {
+                        endGame();
+                    }
+                }
+            }
+        }
+        
+        function shootBullet() {
+            const currentTime = Date.now();
+            if (keys[' '] && currentTime - lastBulletTime >= BULLET_COOLDOWN) {
+                const bulletType = player.powerLevel >= 4 ? 'laser' : 'normal';
+                
+                for (let i = 0; i < player.bulletCount; i++) {
+                    const spread = (player.bulletCount - 1) * 8;
+                    const startX = player.x + player.width / 2 - spread / 2;
+                    const bulletX = startX + i * (spread / Math.max(player.bulletCount - 1, 1));
+                    
+                    bullets.push(new Bullet(bulletX, player.y, bulletType));
+                }
+                
+                lastBulletTime = currentTime;
+                createParticles(player.x + player.width/2, player.y, '#ffff00', 3);
+            }
+        }
+        
+        // ===== 그리기 함수들 =====
+        
+        function drawBackground() {
+            ctx.fillStyle = '#000011';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#ffffff';
+            for (let i = 0; i < 50; i++) {
+                const x = (i * 37) % canvas.width;
+                const y = (i * 23 + Date.now() / 50) % canvas.height;
+                ctx.fillRect(x, y, 1, 1);
+            }
+        }
+        
+        function drawPlayer() {
+            if (player.shield > 0) {
+                ctx.fillStyle = '#00ffff';
+                ctx.globalAlpha = 0.3;
+                ctx.fillRect(player.x - 5, player.y - 5, player.width + 10, player.height + 10);
+                ctx.globalAlpha = 1;
+            }
+            
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(player.x + 5, player.y + 5, 30, 10);
+            
+            const flameHeight = 8 + Math.sin(Date.now() / 100) * 3;
+            ctx.fillStyle = '#ff4400';
+            ctx.fillRect(player.x + 15, player.y + 40, 10, flameHeight);
+        }
+        
+        function drawBullets() {
+            bullets.forEach(bullet => bullet.draw());
+        }
+        
+        function drawEnemies() {
+            enemies.forEach(enemy => enemy.draw());
+        }
+        
+        function drawEnemyBullets() {
+            enemyBullets.forEach(bullet => bullet.draw());
+        }
+        
+        function drawPowerUps() {
+            powerUps.forEach(powerUp => powerUp.draw());
+        }
+        
+        function drawBoss() {
+            if (boss) {
+                boss.draw();
+            }
+        }
+        
+        function drawBossMissiles() {
+            bossMissiles.forEach(missile => missile.draw());
+        }
+        
+        function drawParticles() {
+            particles.forEach(particle => particle.draw());
+        }
+        
+        function drawUI() {
+            ctx.fillStyle = '#00ffff';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText(`점수: ${gameScore}`, 10, 30);
+            ctx.fillText(`시간: ${Math.floor(gameTime / 60)}:${(gameTime % 60).toString().padStart(2, '0')}`, 10, 60);
+            ctx.fillText(`스테이지: ${currentStage}`, 10, 90);
+            ctx.fillText(`처치한 적: ${enemiesKilled}/50`, 10, 120);
+            ctx.fillText(`플레이어 HP: ${player.health}`, 10, 150);
+            ctx.fillText(`파워 레벨: ${player.powerLevel}`, 10, 180);
+            ctx.fillText(`총알 개수: ${player.bulletCount}`, 10, 210);
+            
+            if (player.shield > 0) {
+                ctx.fillStyle = '#00ffff';
+                ctx.fillText(`쉴드: ${player.shield}`, 10, 240);
+            }
+            
+            if (boss) {
+                ctx.fillStyle = '#ff0000';
+                ctx.fillText(`보스 HP: ${boss.health}`, 10, 270);
+            }
+        }
+        
+        function drawMenu() {
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '48px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Space Shooter Final', canvas.width / 2, 200);
+            
+            ctx.font = '24px Arial';
+            ctx.fillText('클릭하여 게임 시작!', canvas.width / 2, 300);
+            
+            ctx.font = '16px Arial';
+            ctx.fillText('A/D: 이동, SPACE: 총알 발사', canvas.width / 2, 350);
+            ctx.fillText('모든 적이 공격합니다!', canvas.width / 2, 380);
+        }
+        
+        function drawGameOver() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#ff0000';
+            ctx.font = 'bold 48px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('GAME OVER', canvas.width / 2, 200);
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '24px Arial';
+            ctx.fillText(`최종 점수: ${gameScore}`, canvas.width / 2, 280);
+            ctx.fillText(`도달한 스테이지: ${currentStage}`, canvas.width / 2, 320);
+            
+            ctx.fillStyle = '#00ff00';
+            ctx.font = '16px Arial';
+            ctx.fillText('클릭하여 다시 시작', canvas.width / 2, 350);
+        }
+        
+        // ===== 게임 루프 =====
+        
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawBackground();
+            
+            switch (currentGameState) {
+                case GAME_STATES.MENU:
+                    drawMenu();
+                    break;
+                    
+                case GAME_STATES.PLAYING:
+                    updatePlayer();
+                    updateBullets();
+                    updateEnemies();
+                    updatePowerUps();
+                    updateBoss();
+                    updateBossMissiles();
+                    updateParticles();
+                    shootBullet();
+                    checkCollisions();
+                    
+                    drawPlayer();
+                    drawBullets();
+                    drawEnemies();
+                    drawEnemyBullets();
+                    drawPowerUps();
+                    drawBoss();
+                    drawBossMissiles();
+                    drawParticles();
+                    drawUI();
+                    break;
+                    
+                case GAME_STATES.GAME_OVER:
+                    drawGameOver();
+                    break;
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // ===== 이벤트 리스너 =====
+        
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
         });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+        
+        canvas.addEventListener('click', (e) => {
+            switch (currentGameState) {
+                case GAME_STATES.MENU:
+                    startGame();
+                    break;
+                case GAME_STATES.GAME_OVER:
+                    currentGameState = GAME_STATES.MENU;
+                    break;
+            }
+        });
+        
+        // ===== 게임 시작 =====
+        
+        gameLoop();
+        console.log("Space Shooter Final 게임이 시작되었습니다!");
     </script>
 </body>
-</html>
+</html> 
